@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Allbirds Wear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@1&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: #1A1A18;
+      color: #F2EFE9;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .app {
+      width: 100%;
+      height: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px 8px;
+      background: #1A1A18;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .status-time {
+      font-size: 15px;
+      font-weight: 600;
+      color: #F2EFE9;
+    }
+    .status-icons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Screens Container */
+    .screens {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .screen {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 20px 24px;
+      opacity: 0;
+      transform: translateX(30px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .screen.exit-left {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    .screen::-webkit-scrollbar { display: none; }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      background: #131411;
+      border-top: 0.5px solid #2A2A28;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-icon { width: 22px; height: 22px; }
+    .tab-lbl {
+      font-size: 11px;
+      color: #6A6A60;
+      transition: color 0.2s;
+    }
+    .tab-lbl-active { color: #6FCF97; }
+    .tab-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background 0.2s;
+    }
+    .tab-dot-active { background: #6FCF97; }
+
+    /* ─── ONBOARDING ─── */
+    #screen-onboarding {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding-top: 24px;
+    }
+    .onboard-logo {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: #9E9E92;
+      margin-bottom: 32px;
+      text-transform: lowercase;
+    }
+    .onboard-ring-wrap {
+      margin-bottom: 28px;
+    }
+    .onboard-headline {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      font-style: italic;
+      color: #6FCF97;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .onboard-sub {
+      font-size: 14px;
+      color: #6A6A60;
+      line-height: 1.6;
+      margin-bottom: 32px;
+      max-width: 300px;
+    }
+    .pill-btn {
+      background: #2B6B4F;
+      color: #D4F0E2;
+      border: none;
+      border-radius: 24px;
+      padding: 15px 0;
+      width: 100%;
+      max-width: 320px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .pill-btn:active { background: #236044; transform: scale(0.98); }
+    .pill-btn-ghost {
+      background: transparent;
+      color: #6A6A60;
+      border: 0.5px solid #333330;
+      border-radius: 24px;
+      padding: 14px 0;
+      width: 100%;
+      max-width: 320px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: border-color 0.2s;
+    }
+    .pill-btn-ghost:active { border-color: #6A6A60; }
+
+    /* ─── DASHBOARD ─── */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .dash-greeting {
+      font-size: 14px;
+      color: #6A6A60;
+      margin-bottom: 2px;
+    }
+    .dash-name {
+      font-size: 22px;
+      font-weight: 500;
+      color: #F2EFE9;
+    }
+    .dash-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #2B6B4F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+      color: #9FE1CB;
+    }
+
+    .impact-card {
+      background: #1E2720;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 0.5px solid #2E4035;
+    }
+    .impact-card-label {
+      font-size: 11px;
+      color: #5A7A63;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+    .impact-ring-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .impact-stats { flex: 1; }
+    .impact-stat { margin-bottom: 8px; }
+    .impact-stat:last-child { margin-bottom: 0; }
+    .impact-stat-val {
+      font-size: 22px;
+      font-weight: 500;
+      color: #6FCF97;
+      line-height: 1;
+    }
+    .impact-stat-lbl {
+      font-size: 12px;
+      color: #5A7A63;
+      margin-top: 2px;
+    }
+
+    .mini-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mini-card {
+      background: #1E2720;
+      border-radius: 14px;
+      padding: 14px;
+      border: 0.5px solid #2E4035;
+    }
+    .mini-card-icon {
+      width: 22px;
+      height: 22px;
+      margin-bottom: 8px;
+    }
+    .mini-card-val {
+      font-size: 18px;
+      font-weight: 500;
+      color: #A8E6C0;
+    }
+    .mini-card-lbl {
+      font-size: 11px;
+      color: #5A7A63;
+      margin-top: 2px;
+    }
+
+    /* ─── OCEAN ─── */
+    .ocean-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #F2EFE9;
+      margin-bottom: 18px;
+    }
+    .ocean-hero {
+      background: #0D2D3A;
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .ocean-hero-label {
+      font-size: 11px;
+      color: #5A9AAA;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+    .ocean-big-num {
+      font-size: 40px;
+      font-weight: 500;
+      color: #A8E8F4;
+      line-height: 1;
+    }
+    .ocean-unit {
+      font-size: 14px;
+      color: #5A9AAA;
+      margin-bottom: 14px;
+    }
+    .ocean-bar-bg {
+      height: 6px;
+      background: #1A4A58;
+      border-radius: 3px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .ocean-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #4AC8E0;
+      border-radius: 3px;
+      transition: width 1s ease-out;
+    }
+    .ocean-bar-fill.animate { width: 68%; }
+    .ocean-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #5A9AAA;
+    }
+
+    .steps-card {
+      background: #1E2720;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      border: 0.5px solid #2E4035;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .steps-left-label { font-size: 11px; color: #5A7A63; margin-bottom: 2px; }
+    .steps-val { font-size: 20px; font-weight: 500; color: #F2EFE9; }
+    .steps-sub { font-size: 12px; color: #5A7A63; }
+    .steps-badge {
+      background: #163522;
+      border: 0.5px solid #2E5A3A;
+      border-radius: 14px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #6FCF97;
+    }
+
+    .history-label {
+      font-size: 11px;
+      color: #5A7A63;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+    .history-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 0.5px solid #232820;
+    }
+    .history-row:last-child { border-bottom: none; }
+    .history-date { font-size: 14px; color: #6A6A60; }
+    .history-lbs { font-size: 14px; font-weight: 500; color: #A8E8F4; }
+
+    /* ─── PROFILE ─── */
+    .profile-avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-top: 8px;
+    }
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #2B6B4F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 500;
+      color: #9FE1CB;
+      margin-bottom: 10px;
+    }
+    .profile-name {
+      font-size: 20px;
+      font-weight: 500;
+      color: #F2EFE9;
+    }
+    .profile-since {
+      font-size: 13px;
+      color: #6A6A60;
+      margin-top: 2px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .profile-stat-box {
+      background: #1E2720;
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+      border: 0.5px solid #2E4035;
+    }
+    .profile-stat-val { font-size: 18px; font-weight: 500; color: #6FCF97; }
+    .profile-stat-lbl { font-size: 11px; color: #5A7A63; margin-top: 2px; }
+
+    .settings-heading {
+      font-size: 11px;
+      color: #5A7A63;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 0.5px solid #232820;
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-label { font-size: 14px; color: #C0C0B8; }
+
+    .toggle {
+      width: 42px;
+      height: 24px;
+      background: #2B6B4F;
+      border-radius: 12px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+    .toggle.off { background: #333330; }
+    .toggle-knob {
+      width: 18px;
+      height: 18px;
+      background: #F2EFE9;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      transition: transform 0.25s, right 0.25s;
+    }
+    .toggle.off .toggle-knob { right: auto; left: 3px; }
+
+    .chevron {
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid #5A5A52;
+      border-top: 2px solid #5A5A52;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 431px) {
+      .app {
+        border-left: 0.5px solid #2A2A28;
+        border-right: 0.5px solid #2A2A28;
+      }
+      body {
+        display: flex;
+        justify-content: center;
+        background: #111110;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="10" viewBox="0 0 14 8" fill="none">
+          <rect x="0" y="2" width="3" height="6" rx="1" fill="#F2EFE9" opacity="0.4"/>
+          <rect x="4" y="1" width="3" height="7" rx="1" fill="#F2EFE9" opacity="0.6"/>
+          <rect x="8" y="0" width="3" height="8" rx="1" fill="#F2EFE9"/>
+        </svg>
+        <svg width="16" height="10" viewBox="0 0 14 8" fill="none">
+          <rect x="1" y="1" width="10" height="6" rx="1.5" stroke="#F2EFE9" stroke-width="0.8"/>
+          <rect x="11" y="2.5" width="2" height="3" rx="1" fill="#F2EFE9" opacity="0.5"/>
+          <rect x="2" y="2" width="7" height="4" rx="0.5" fill="#6FCF97"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Screens -->
+    <div class="screens">
+
+      <!-- Onboarding -->
+      <div id="screen-onboarding" class="screen active">
+        <div class="onboard-logo">allbirds wear</div>
+        <div class="onboard-ring-wrap">
+          <svg width="140" height="140" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#1E3028" stroke-width="8"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#6FCF97" stroke-width="8" stroke-dasharray="180 72" stroke-dashoffset="60" stroke-linecap="round"/>
+            <circle cx="50" cy="50" r="28" fill="none" stroke="#1A2C22" stroke-width="6"/>
+            <circle cx="50" cy="50" r="28" fill="none" stroke="#4AC8E0" stroke-width="6" stroke-dasharray="120 56" stroke-dashoffset="40" stroke-linecap="round"/>
+            <text x="50" y="47" text-anchor="middle" font-size="13" font-weight="500" fill="#6FCF97" font-family="DM Sans, sans-serif">2.1</text>
+            <text x="50" y="58" text-anchor="middle" font-size="8" fill="#5A7A63" font-family="DM Sans, sans-serif">kg CO₂e</text>
+          </svg>
+        </div>
+        <div class="onboard-headline">Your steps.<br>Our ocean.</div>
+        <div class="onboard-sub">Track your carbon footprint, earn impact points, and pull ocean trash with every 10,000 steps.</div>
+        <button class="pill-btn" onclick="dismissOnboarding()">Connect my watch</button>
+        <button class="pill-btn-ghost" onclick="dismissOnboarding()">Learn more</button>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="screen-dashboard" class="screen">
+        <div class="dash-header">
+          <div>
+            <div class="dash-greeting">Good morning</div>
+            <div class="dash-name">Jordan</div>
+          </div>
+          <div class="dash-avatar">JL</div>
+        </div>
+
+        <div class="impact-card">
+          <div class="impact-card-label">TODAY'S IMPACT</div>
+          <div class="impact-ring-row">
+            <svg width="80" height="80" viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#1E3028" stroke-width="5"/>
+              <circle cx="28" cy="28" r="22" fill="none" stroke="#6FCF97" stroke-width="5" stroke-dasharray="94 44" stroke-dashoffset="30" stroke-linecap="round"/>
+              <text x="28" y="25" text-anchor="middle" font-size="10" font-weight="500" fill="#6FCF97" font-family="DM Sans, sans-serif">2.1</text>
+              <text x="28" y="34" text-anchor="middle" font-size="7" fill="#5A7A63" font-family="DM Sans, sans-serif">kg CO₂e</text>
+            </svg>
+            <div class="impact-stats">
+              <div class="impact-stat">
+                <div class="impact-stat-val">14,203</div>
+                <div class="impact-stat-lbl">steps today</div>
+              </div>
+              <div class="impact-stat">
+                <div class="impact-stat-val" style="color:#4AC8E0;">1.4 lbs</div>
+                <div class="impact-stat-lbl">ocean trash removed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mini-cards">
+          <div class="mini-card">
+            <svg class="mini-card-icon" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2C6 2 2 4.5 2 9s4 7 7 7 7-4 7-7-4-7-7-7z" stroke="#6FCF97" stroke-width="1"/>
+              <path d="M6 9l2 2 4-4" stroke="#6FCF97" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="mini-card-val">A+</div>
+            <div class="mini-card-lbl">LOHAS score</div>
+          </div>
+          <div class="mini-card">
+            <svg class="mini-card-icon" viewBox="0 0 18 18" fill="none">
+              <path d="M2 12c2-3 4-3 6 0s4 3 6 0" stroke="#4AC8E0" stroke-width="1" stroke-linecap="round"/>
+              <path d="M9 9V4M7 6l2-2 2 2" stroke="#4AC8E0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="mini-card-val" style="color:#4AC8E0;">38.6</div>
+            <div class="mini-card-lbl">lbs total saved</div>
+          </div>
+          <div class="mini-card">
+            <svg class="mini-card-icon" viewBox="0 0 18 18" fill="none">
+              <rect x="2" y="5" width="14" height="9" rx="2" stroke="#9FE1CB" stroke-width="1"/>
+              <path d="M6 3v2M12 3v2" stroke="#9FE1CB" stroke-width="1" stroke-linecap="round"/>
+            </svg>
+            <div class="mini-card-val" style="color:#9FE1CB;">124</div>
+            <div class="mini-card-lbl">day streak</div>
+          </div>
+          <div class="mini-card">
+            <svg class="mini-card-icon" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2l2 4 4 .5-3 3 .5 4L9 11.5 6 13.5l.5-4-3-3 4-.5L9 2z" stroke="#EF9F27" stroke-width="1" stroke-linejoin="round"/>
+            </svg>
+            <div class="mini-card-val" style="color:#EF9F27;">4,820</div>
+            <div class="mini-card-lbl">impact pts</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ocean -->
+      <div id="screen-ocean" class="screen">
+        <div class="ocean-title">Ocean impact</div>
+
+        <div class="ocean-hero">
+          <div class="ocean-hero-label">LIFETIME REMOVED</div>
+          <div class="ocean-big-num">38.6</div>
+          <div class="ocean-unit">lbs of ocean trash</div>
+          <div class="ocean-bar-bg"><div class="ocean-bar-fill" id="ocean-fill"></div></div>
+          <div class="ocean-progress-label">
+            <span>0 lbs</span>
+            <span>68% to next badge</span>
+            <span>50 lbs</span>
+          </div>
+        </div>
+
+        <div class="steps-card">
+          <div>
+            <div class="steps-left-label">TODAY'S STEPS</div>
+            <div class="steps-val">14,203</div>
+            <div class="steps-sub">10,000 step goal</div>
+          </div>
+          <div class="steps-badge">+1.4 lbs</div>
+        </div>
+
+        <div class="history-label">THIS WEEK</div>
+        <div class="history-row">
+          <span class="history-date">Mon</span>
+          <span class="history-lbs">+1.2 lbs</span>
+        </div>
+        <div class="history-row">
+          <span class="history-date">Tue</span>
+          <span class="history-lbs">+0.9 lbs</span>
+        </div>
+        <div class="history-row">
+          <span class="history-date">Wed</span>
+          <span class="history-lbs">+1.6 lbs</span>
+        </div>
+        <div class="history-row">
+          <span class="history-date">Thu</span>
+          <span class="history-lbs">+1.4 lbs</span>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div id="screen-profile" class="screen">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar">JL</div>
+          <div class="profile-name">Jordan Lee</div>
+          <div class="profile-since">Member since Jan 2025</div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="profile-stat-box">
+            <div class="profile-stat-val">38.6</div>
+            <div class="profile-stat-lbl">lbs saved</div>
+          </div>
+          <div class="profile-stat-box">
+            <div class="profile-stat-val">124</div>
+            <div class="profile-stat-lbl">day streak</div>
+          </div>
+          <div class="profile-stat-box">
+            <div class="profile-stat-val">4.8k</div>
+            <div class="profile-stat-lbl">impact pts</div>
+          </div>
+        </div>
+
+        <div class="settings-heading">SETTINGS</div>
+
+        <div class="settings-row">
+          <span class="settings-label">Daily step goal notifications</span>
+          <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Carbon offset reminders</span>
+          <div class="toggle" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Share ocean milestones</span>
+          <div class="toggle off" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">Connected watch</span>
+          <div class="chevron"></div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-label">B Corp certificate</span>
+          <div class="chevron"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tab Bar (hidden during onboarding) -->
+    <div class="tab-bar" id="tab-bar" style="display:none;">
+      <div class="tab-item" onclick="switchTab('dashboard')" data-tab="dashboard">
+        <svg class="tab-icon" viewBox="0 0 18 18" fill="none">
+          <rect x="2" y="9" width="5" height="7" rx="1" class="tab-fill" fill="#6FCF97"/>
+          <rect x="8" y="5" width="5" height="11" rx="1" class="tab-fill" fill="#6FCF97" opacity="0.5"/>
+          <rect x="14" y="2" width="2" height="14" rx="1" class="tab-fill" fill="#6FCF97" opacity="0.3"/>
+        </svg>
+        <div class="tab-lbl tab-lbl-active">today</div>
+        <div class="tab-dot tab-dot-active"></div>
+      </div>
+      <div class="tab-item" onclick="switchTab('ocean')" data-tab="ocean">
+        <svg class="tab-icon" viewBox="0 0 18 18" fill="none">
+          <path d="M2 13c2-3 4-3 6 0s4 3 6 0" class="tab-stroke" stroke="#3A3A38" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M9 10V5M7 7l2-2 2 2" class="tab-stroke" stroke="#3A3A38" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="tab-lbl">ocean</div>
+        <div class="tab-dot"></div>
+      </div>
+      <div class="tab-item" onclick="switchTab('profile')" data-tab="profile">
+        <svg class="tab-icon" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="7" r="4" class="tab-stroke" stroke="#3A3A38" stroke-width="1.2"/>
+          <path d="M3 16c0-3 3-5 6-5s6 2 6 5" class="tab-stroke" stroke="#3A3A38" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <div class="tab-lbl">profile</div>
+        <div class="tab-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentTab = null;
+    const tabColors = {
+      dashboard: '#6FCF97',
+      ocean: '#4AC8E0',
+      profile: '#6FCF97'
+    };
+
+    function dismissOnboarding() {
+      const onboard = document.getElementById('screen-onboarding');
+      onboard.classList.remove('active');
+      onboard.classList.add('exit-left');
+      document.getElementById('tab-bar').style.display = '';
+      switchTab('dashboard');
+    }
+
+    function switchTab(tab) {
+      if (tab === currentTab) return;
+      const prevTab = currentTab;
+      currentTab = tab;
+
+      document.querySelectorAll('.screen').forEach(s => {
+        s.classList.remove('active', 'exit-left');
+      });
+
+      const target = document.getElementById('screen-' + tab);
+      target.classList.add('active');
+
+      updateTabBar(tab);
+
+      if (tab === 'ocean') {
+        setTimeout(() => {
+          document.getElementById('ocean-fill').classList.add('animate');
+        }, 100);
+      }
+    }
+
+    function updateTabBar(active) {
+      const color = tabColors[active];
+      document.querySelectorAll('.tab-item').forEach(item => {
+        const isActive = item.dataset.tab === active;
+        const lbl = item.querySelector('.tab-lbl');
+        const dot = item.querySelector('.tab-dot');
+        const fills = item.querySelectorAll('.tab-fill');
+        const strokes = item.querySelectorAll('.tab-stroke');
+
+        lbl.classList.toggle('tab-lbl-active', isActive);
+        dot.classList.toggle('tab-dot-active', isActive);
+
+        if (isActive) {
+          lbl.style.color = color;
+          dot.style.background = color;
+          fills.forEach(f => f.setAttribute('fill', color));
+          strokes.forEach(s => s.setAttribute('stroke', color));
+        } else {
+          lbl.style.color = '';
+          dot.style.background = '';
+          fills.forEach(f => f.setAttribute('fill', '#3A3A38'));
+          strokes.forEach(s => s.setAttribute('stroke', '#3A3A38'));
+        }
+      });
+    }
+
+    function toggleSwitch(el) {
+      el.classList.toggle('off');
+    }
+  </script>
+</body>
+</html>
